@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { ChevronLeft, Package, Users, X } from "lucide-react";
 import { cn, ir, useRuta } from "@/lib/navegacion";
 
@@ -25,13 +25,15 @@ export function Volver({ a, texto }: { a: string; texto: string }) {
 
 export function Encabezado({ titulo, bajada, logo, derecha }: { titulo: string; bajada?: string; logo?: boolean; derecha?: ReactNode }) {
   return (
-    <header className="flex items-center gap-3 px-5 pb-4 pt-[max(env(safe-area-inset-top),16px)]">
-      {logo && <img src="/logo-majos.png" alt="" width={42} height={42} className="size-[42px] shrink-0 rounded-full" />}
-      <div className="min-w-0">
-        <h1 className="text-[32px] leading-none">{titulo}</h1>
-        {bajada && <p className="mt-1 text-[13px] text-gris">{bajada}</p>}
-      </div>
-      {derecha && <div className="ml-auto flex shrink-0 items-center gap-2">{derecha}</div>}
+    <header className="px-5 pb-4 pt-[max(env(safe-area-inset-top),14px)]">
+      {(logo || derecha) && (
+        <div className="mb-3 flex h-11 items-center">
+          {logo && <img src="/logo-majos.png" alt="Estilista MajoS" width={44} height={44} className="crece size-11 shrink-0 rounded-full" />}
+          {derecha && <div className="ml-auto flex shrink-0 items-center gap-2">{derecha}</div>}
+        </div>
+      )}
+      <h1 className="entra text-[30px] leading-tight">{titulo}</h1>
+      {bajada && <p className="entra mt-0.5 text-[14px] text-gris" style={{ "--i": 1 } as CSSProperties}>{bajada}</p>}
     </header>
   );
 }
@@ -121,8 +123,15 @@ export function MensajeError({ texto }: { texto: string }) {
   return <p role="alert" className="rounded-2xl bg-[#fbe9e9] px-4 py-3 text-[14px] text-[#a33a3a]">{texto}</p>;
 }
 
-// Hoja que sube desde abajo (para elegir productos, compras, ajustes)
+// Hoja que sube desde abajo (para elegir productos, compras, ajustes); al cerrar baja.
 export function Hoja({ abierta, alCerrar, titulo, children }: { abierta: boolean; alCerrar: () => void; titulo: string; children: ReactNode }) {
+  const [montada, setMontada] = useState(abierta);
+  if (abierta && !montada) setMontada(true);
+  useEffect(() => {
+    if (abierta || !montada) return;
+    const t = window.setTimeout(() => setMontada(false), 230);
+    return () => clearTimeout(t);
+  }, [abierta, montada]);
   useEffect(() => {
     if (!abierta) return;
     const tecla = (e: KeyboardEvent) => e.key === "Escape" && alCerrar();
@@ -130,13 +139,17 @@ export function Hoja({ abierta, alCerrar, titulo, children }: { abierta: boolean
     document.body.style.overflow = "hidden";
     return () => { window.removeEventListener("keydown", tecla); document.body.style.overflow = ""; };
   }, [abierta, alCerrar]);
-  if (!abierta) return null;
+  if (!montada) return null;
+  const saliendo = !abierta;
   return (
-    <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label={titulo}>
-      <div className="absolute inset-0 bg-black/35 animate-[aparecer_200ms_var(--ease-salida)]" onClick={alCerrar} />
-      <div className="absolute inset-x-0 bottom-0 mx-auto flex max-h-[88svh] max-w-lg flex-col rounded-t-[28px] md:bottom-auto md:top-1/2 md:-translate-y-1/2 md:rounded-[28px] bg-fondo pb-[max(env(safe-area-inset-bottom),16px)] animate-[subir_320ms_var(--ease-cajon)]">
+    <div className={cn("fixed inset-0 z-50", saliendo && "pointer-events-none")} role="dialog" aria-modal="true" aria-label={titulo}>
+      <div className={cn("absolute inset-0 bg-black/35", saliendo ? "animate-[desaparecer_220ms_ease-in_both]" : "animate-[aparecer_200ms_var(--ease-salida)]")} onClick={alCerrar} />
+      <div className={cn(
+        "absolute inset-x-0 bottom-0 mx-auto flex max-h-[88svh] max-w-lg flex-col rounded-t-[28px] bg-fondo pb-[max(env(safe-area-inset-bottom),16px)] md:bottom-auto md:top-1/2 md:-translate-y-1/2 md:rounded-[28px]",
+        saliendo ? "animate-[bajar_220ms_ease-in_both] md:animate-[desaparecer_180ms_ease-in_both]" : "animate-[subir_340ms_var(--ease-cajon)] md:animate-[crecer_260ms_var(--ease-salida)]",
+      )}>
         <div className="flex items-center justify-between px-5 pb-2 pt-4">
-          <h2 className="text-[26px]">{titulo}</h2>
+          <h2 className="text-[20px]">{titulo}</h2>
           <button onClick={alCerrar} aria-label="Cerrar" className="grid size-11 place-items-center rounded-full text-gris">
             <X className="size-5" aria-hidden />
           </button>
@@ -164,9 +177,40 @@ export function Avisos() {
   );
 }
 
-export function Cargando() {
-  return <p className="px-5 py-10 text-center text-[15px] text-gris">Cargando…</p>;
+// Mientras carga: filas grises que brillan, con la forma de lo que viene
+export function Cargando({ filas = 5 }: { filas?: number }) {
+  return (
+    <div className="px-5 pt-3" role="status" aria-label="Cargando">
+      {Array.from({ length: filas }, (_, i) => (
+        <div key={i} className="flex items-center gap-3 border-b border-linea py-3" style={{ opacity: 1 - i * 0.14 }}>
+          <span className="esqueleto size-[42px] shrink-0 rounded-full" />
+          <span className="flex-1">
+            <span className="esqueleto block h-3.5 rounded-full" style={{ width: `${62 - (i % 3) * 12}%` }} />
+            <span className="esqueleto mt-2 block h-3 w-1/3 rounded-full" />
+          </span>
+        </div>
+      ))}
+    </div>
+  );
 }
+
+// Ficha cargando: círculo grande, nombre y tarjetas
+export function CargandoFicha() {
+  return (
+    <div className="px-5 pt-[max(env(safe-area-inset-top),16px)]" role="status" aria-label="Cargando">
+      <span className="esqueleto block h-4 w-20 rounded-full" />
+      <div className="mt-6 flex items-center gap-3.5">
+        <span className="esqueleto size-[60px] rounded-full" />
+        <span className="flex-1"><span className="esqueleto block h-5 w-1/2 rounded-full" /><span className="esqueleto mt-2 block h-3.5 w-1/3 rounded-full" /></span>
+      </div>
+      <span className="esqueleto mt-5 block h-12 rounded-2xl" />
+      <div className="mt-3 grid grid-cols-2 gap-2.5"><span className="esqueleto h-[68px] rounded-2xl" /><span className="esqueleto h-[68px] rounded-2xl" /></div>
+      <span className="esqueleto mt-6 block h-32 rounded-[20px] opacity-70" />
+    </div>
+  );
+}
+
+export const orden = (i: number) => ({ "--i": i }) as CSSProperties;
 
 export function Punto({ color }: { color: string }) {
   return <span className="inline-block size-4 shrink-0 rounded-full shadow-[inset_0_0_0_1px_rgba(0,0,0,.08)]" style={{ background: color }} />;
@@ -175,7 +219,7 @@ export function Punto({ color }: { color: string }) {
 export function Inicial({ nombre, grande }: { nombre: string; grande?: boolean }) {
   const ini = nombre.trim().split(/\s+/).slice(0, 2).map((p) => p[0]?.toUpperCase() || "").join("");
   return (
-    <span className={cn("grid shrink-0 place-items-center rounded-full bg-rosa font-semibold text-malva", grande ? "size-[60px] text-[20px]" : "size-[42px] text-[15px]")}>
+    <span className={cn("grid shrink-0 place-items-center rounded-full bg-rosa font-semibold text-malva", grande && "crece", grande ? "size-[60px] text-[20px]" : "size-[42px] text-[15px]")}>
       {ini}
     </span>
   );

@@ -113,6 +113,24 @@ function devolver(p: Producto, cantidad: number) {
   return { abierto: redondear(abierto), cerrados };
 }
 
+// ---------- esquema ----------
+
+// Columnas que se sumaron después de la primera versión. Se agregan solas
+// la primera vez que hace falta, así no hay que correr migraciones a mano.
+let esquemaListo = false;
+async function asegurarEsquema(db: D1Database) {
+  if (esquemaListo) return;
+  const { results } = await db.prepare("PRAGMA table_info(visitas)").all<{ name: string }>();
+  const hay = new Set(results.map((c) => c.name));
+  const ops: D1PreparedStatement[] = [];
+  if (!hay.has("cobro")) ops.push(db.prepare("ALTER TABLE visitas ADD COLUMN cobro REAL"));
+  if (!hay.has("pago")) ops.push(db.prepare("ALTER TABLE visitas ADD COLUMN pago TEXT NOT NULL DEFAULT ''"));
+  if (ops.length) await db.batch(ops);
+  esquemaListo = true;
+}
+
+const PAGOS = ["efectivo", "transferencia"];
+
 // ---------- rutas ----------
 
 export const onRequest = async (ctx: Ctx) => {
@@ -186,6 +204,7 @@ async function manejar({ request, env, params }: Ctx): Promise<Response> {
 
   // --- de acá en adelante, solo con sesión ---
   if (!(await sesionValida(request, cfg.secreto_sesion))) return error("Tenés que entrar de nuevo.", 401);
+  await asegurarEsquema(db);
 
   // Clientas
   if (ruta === "clientas" && metodo === "GET") {
@@ -213,7 +232,7 @@ async function manejar({ request, env, params }: Ctx): Promise<Response> {
     if (metodo === "GET") {
       const clienta = await db.prepare("SELECT id, nombre, telefono, notas FROM clientas WHERE id = ?").bind(id).first();
       if (!clienta) return error("No existe esa clienta.", 404);
-      const { results: visitas } = await db.prepare("SELECT id, fecha, servicio, notas FROM visitas WHERE clienta_id = ? ORDER BY fecha DESC, id DESC").bind(id).all<{ id: number }>();
+      const { results: visitas } = await db.prepare("SELECT id, fecha, servicio, notas, cobro, pago FROM visitas WHERE clienta_id = ? ORDER BY fecha DESC, id DESC").bind(id).all<{ id: number }>();
       const { results: items } = await db.prepare(`
         SELECT i.visita_id, i.producto_id, i.nombre, i.marca, i.cantidad, i.unidad, p.tipo
         FROM visita_items i JOIN visitas v ON v.id = i.visita_id LEFT JOIN productos p ON p.id = i.producto_id
@@ -262,8 +281,11 @@ async function manejar({ request, env, params }: Ctx): Promise<Response> {
       productos.set(pid, p);
     }
 
-    const visita = await db.prepare("INSERT INTO visitas (clienta_id, fecha, servicio, notas) VALUES (?, ?, ?, ?) RETURNING id")
-      .bind(clientaId, fecha, texto(b.servicio, 60), texto(b.notas, 2000)).first<{ id: number }>();
+    const monto = numero(b.cobro);
+    const cobro = isFinite(monto) && monto >= 0 && monto < 1e9 ? Math.round(monto) : null;
+    const pago = PAGOS.includes(texto(b.pago, 20)) ? texto(b.pago, 20) : "";
+    const visita = await db.prepare("INSERT INTO visitas (clienta_id, fecha, servicio, notas, cobro, pago) VALUES (?, ?, ?, ?, ?, ?) RETURNING id")
+      .bind(clientaId, fecha, texto(b.servicio, 60), texto(b.notas, 2000), cobro, pago).first<{ id: number }>();
     const ops: D1PreparedStatement[] = [];
     for (const i of pedidos) {
       const p = productos.get(i.producto_id)!;
@@ -302,7 +324,7 @@ async function manejar({ request, env, params }: Ctx): Promise<Response> {
     const fecha = new URL(request.url).searchParams.get("fecha") || "";
     if (!esFecha(fecha)) return error("La fecha no es válida.");
     const { results: visitas } = await db.prepare(`
-      SELECT v.id, v.fecha, v.servicio, v.notas, c.id AS clienta_id, c.nombre
+      SELECT v.id, v.fecha, v.servicio, v.notas, v.cobro, v.pago, c.id AS clienta_id, c.nombre
       FROM visitas v JOIN clientas c ON c.id = v.clienta_id WHERE v.fecha = ? ORDER BY v.id`).bind(fecha).all<{ id: number }>();
     const { results: items } = await db.prepare(`
       SELECT i.visita_id, i.nombre, i.marca, i.cantidad, i.unidad FROM visita_items i

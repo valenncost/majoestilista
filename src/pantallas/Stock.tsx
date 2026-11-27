@@ -4,7 +4,7 @@ import { api } from "@/lib/api";
 import type { Producto } from "@/lib/tipos";
 import { cantidad, colorProducto, detalleStock, nombreProducto, quedaPoco, sinTildes, totalStock } from "@/lib/util";
 import { cn, ir } from "@/lib/navegacion";
-import { Boton, BotonFlotante, Campo, Cargando, Encabezado, Hoja, MensajeError, Pantalla, Punto, Tabs, Volver, avisar, claseInput } from "@/ui";
+import { Boton, BotonFlotante, Campo, Cargando, Encabezado, Hoja, MensajeError, Pantalla, Punto, Tabs, Volver, avisar, claseInput, orden } from "@/ui";
 
 const GRUPOS: { tipo: Producto["tipo"]; titulo: string }[] = [
   { tipo: "tintura", titulo: "Tinturas" },
@@ -51,9 +51,9 @@ export function Stock() {
       {!productos && !error && <Cargando />}
 
       {productos && productos.length === 0 && (
-        <div className="mx-5 mt-4 rounded-3xl border border-linea bg-white px-6 py-10 text-center">
+        <div className="entra mx-5 mt-4 rounded-3xl border border-linea bg-white px-6 py-10 text-center">
           <Package className="mx-auto size-8 text-malva" aria-hidden />
-          <p className="mt-3 font-serif text-[26px] leading-tight">Cargá tus tinturas</p>
+          <p className="mt-3 text-[20px] font-bold tracking-tight">Cargá tus tinturas</p>
           <p className="mt-2 text-[15px] text-gris">Cada tono con su tamaño de tubo y cuántos tenés. Después se descuenta solo con cada visita.</p>
         </div>
       )}
@@ -64,14 +64,14 @@ export function Stock() {
         if (!items.length) return null;
         return (
           <section key={g.tipo} className="px-5">
-            <h2 className="pb-2 pt-5 font-sans text-[13px] font-semibold tracking-wide text-gris">{g.titulo}</h2>
+            <h2 className="pb-2 pt-5 text-[13px] font-semibold tracking-normal text-gris">{g.titulo}</h2>
             <ul className="grid gap-2 md:grid-cols-2 md:gap-3">
-              {items.map((p) => {
+              {items.map((p, n) => {
                 const total = totalStock(p);
                 const poco = quedaPoco(p);
                 const lleno = Math.max(p.minimo * 3, p.tamano * 3);
                 return (
-                  <li key={p.id} className="rounded-[18px] border border-linea bg-white px-4 py-3.5">
+                  <li key={p.id} className="entra rounded-[18px] border border-linea bg-white px-4 py-3.5" style={orden(n + 2)}>
                     <div className="flex items-center gap-2.5">
                       <Punto color={colorProducto(p)} />
                       <div className="min-w-0 flex-1">
@@ -84,7 +84,7 @@ export function Stock() {
                       </div>
                     </div>
                     <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-rosa">
-                      <div className={cn("h-full rounded-full", poco ? "bg-alerta" : "bg-malva")} style={{ width: `${Math.min(100, Math.max(total > 0 ? 4 : 0, (total / lleno) * 100))}%` }} />
+                      <div className={cn("llena h-full rounded-full", poco ? "bg-alerta" : "bg-malva")} style={{ ...orden(n + 2), width: `${Math.min(100, Math.max(total > 0 ? 4 : 0, (total / lleno) * 100))}%` }} />
                     </div>
                     <div className="mt-3 flex gap-2">
                       <button onClick={() => setCompra(p)} className="h-9 flex-1 rounded-xl bg-tinta text-[13px] font-semibold text-white">+ Cargar compra</button>
@@ -110,7 +110,11 @@ export function Stock() {
   );
 }
 
-function HojaCompra({ p, alCerrar, alGuardar }: { p: Producto | null; alCerrar: () => void; alGuardar: () => void }) {
+function HojaCompra({ p: elegido, alCerrar, alGuardar }: { p: Producto | null; alCerrar: () => void; alGuardar: () => void }) {
+  // Guarda el último producto para que la hoja pueda bajar animada al cerrarse
+  const [ultimo, setUltimo] = useState<Producto | null>(null);
+  if (elegido && elegido !== ultimo) setUltimo(elegido);
+  const p = elegido || ultimo;
   const [tubos, setTubos] = useState(1);
   const [error, setError] = useState("");
   const [guardando, setGuardando] = useState(false);
@@ -127,13 +131,13 @@ function HojaCompra({ p, alCerrar, alGuardar }: { p: Producto | null; alCerrar: 
     } catch (err) { setError((err as Error).message); setGuardando(false); }
   }
   return (
-    <Hoja abierta alCerrar={alCerrar} titulo="Cargar compra">
+    <Hoja abierta={!!elegido} alCerrar={alCerrar} titulo="Cargar compra">
       <form onSubmit={guardar} className="flex flex-col gap-4 pb-2">
         <p className="text-[15px] text-gris">{nombreProducto(p)} · {envase[0]} de {cantidad(p.tamano, p.unidad)}</p>
         <div className="flex items-center justify-center gap-5 py-2">
           <button type="button" onClick={() => setTubos((t) => Math.max(1, t - 1))} className="grid size-14 place-items-center rounded-2xl bg-rosa text-[24px] text-malva" aria-label="Uno menos">−</button>
           <div className="text-center">
-            <p className="cifra text-[44px] font-semibold leading-none">{tubos}</p>
+            <p key={tubos} className="crece cifra text-[44px] font-semibold leading-none">{tubos}</p>
             <p className="mt-1 text-[13px] text-gris">{tubos === 1 ? envase[0] : envase[1]} cerrad{tubos === 1 ? (envase[0] === "tubo" ? "o" : "a") : (envase[0] === "tubo" ? "os" : "as")}</p>
           </div>
           <button type="button" onClick={() => setTubos((t) => t + 1)} className="grid size-14 place-items-center rounded-2xl bg-rosa text-[24px] text-malva" aria-label="Uno más">+</button>
@@ -145,7 +149,11 @@ function HojaCompra({ p, alCerrar, alGuardar }: { p: Producto | null; alCerrar: 
   );
 }
 
-function HojaAjuste({ p, alCerrar, alGuardar }: { p: Producto | null; alCerrar: () => void; alGuardar: () => void }) {
+function HojaAjuste({ p: elegido, alCerrar, alGuardar }: { p: Producto | null; alCerrar: () => void; alGuardar: () => void }) {
+  // Guarda el último producto para que la hoja pueda bajar animada al cerrarse
+  const [ultimo, setUltimo] = useState<Producto | null>(null);
+  if (elegido && elegido !== ultimo) setUltimo(elegido);
+  const p = elegido || ultimo;
   const [abierto, setAbierto] = useState("0");
   const [cerrados, setCerrados] = useState("0");
   const [error, setError] = useState("");
@@ -164,7 +172,7 @@ function HojaAjuste({ p, alCerrar, alGuardar }: { p: Producto | null; alCerrar: 
     } catch (err) { setError((err as Error).message); setGuardando(false); }
   }
   return (
-    <Hoja abierta alCerrar={alCerrar} titulo="Ajustar stock">
+    <Hoja abierta={!!elegido} alCerrar={alCerrar} titulo="Ajustar stock">
       <form onSubmit={guardar} className="flex flex-col gap-4 pb-2">
         <p className="text-[15px] text-gris">Poné lo que tenés de verdad de {nombreProducto(p)}.</p>
         <Campo etiqueta={`Lo que queda en el abierto (${p.unidad})`} ayuda={`Entre 0 y ${cantidad(p.tamano, p.unidad)}.`}>
@@ -236,10 +244,10 @@ export function FormProducto({ id }: { id?: number }) {
   return (
     <Pantalla angosta>
       <div className="px-4 pt-[max(env(safe-area-inset-top),8px)]"><Volver a="/stock" texto="Stock" /></div>
-      <h1 className="px-5 pb-5 pt-1 text-[34px] leading-none">{id ? "Editar producto" : "Nuevo producto"}</h1>
+      <h1 className="entra px-5 pb-5 pt-1 text-[28px] leading-tight">{id ? "Editar producto" : "Nuevo producto"}</h1>
       {error && !listo && <p className="px-5 text-[#a33a3a]">{error}</p>}
       {listo && (
-        <form onSubmit={guardar} className="flex flex-col gap-4 px-5">
+        <form onSubmit={guardar} className="entra flex flex-col gap-4 px-5" style={orden(1)}>
           <div>
             <p className="mb-2 text-[13px] font-medium text-gris">Tipo</p>
             <div className="flex gap-2">

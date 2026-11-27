@@ -4,7 +4,7 @@ import { api } from "@/lib/api";
 import type { ClientaResumen } from "@/lib/tipos";
 import { avisoAusencia, fechaCorta, letraDe, ordenar, sinTildes } from "@/lib/util";
 import { cn, ir } from "@/lib/navegacion";
-import { BotonFlotante, Cargando, Encabezado, Inicial, Pantalla, Tabs } from "@/ui";
+import { BotonFlotante, Cargando, Encabezado, Inicial, Pantalla, Tabs, orden } from "@/ui";
 
 const LETRAS = "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ".split("");
 
@@ -66,7 +66,7 @@ export function Clientas({ alSalir }: { alSalir: () => void }) {
               {menu && (
                 <>
                   <div className="fixed inset-0 z-30" onClick={() => setMenu(false)} />
-                  <div className="absolute right-0 top-12 z-40 w-56 overflow-hidden rounded-2xl border border-linea bg-white shadow-[0_12px_32px_rgba(30,26,28,.14)] animate-[aparecer_150ms_var(--ease-salida)]">
+                  <div className="despliega absolute right-0 top-12 z-40 w-56 origin-top-right overflow-hidden rounded-2xl border border-linea bg-white shadow-[0_12px_32px_rgba(30,26,28,.14)]">
                     <a href="/api/copia" download className="flex h-12 items-center gap-3 px-4 text-[15px]" onClick={() => setMenu(false)}>
                       <Download className="size-[18px] text-gris" aria-hidden /> Descargar copia
                     </a>
@@ -81,7 +81,7 @@ export function Clientas({ alSalir }: { alSalir: () => void }) {
         }
       />
 
-      <div className="px-5 md:max-w-xl">
+      <div className="entra px-5 md:max-w-xl" style={orden(2)}>
         <label className="flex h-12 items-center gap-2.5 rounded-2xl border border-linea bg-white px-4 focus-within:border-malva">
           <Search className="size-[18px] text-gris" aria-hidden />
           <span className="sr-only">Buscar clienta</span>
@@ -93,7 +93,7 @@ export function Clientas({ alSalir }: { alSalir: () => void }) {
       </div>
 
       {!buscar && (
-        <div className="sin-barra mt-3 flex gap-1.5 overflow-x-auto px-5 pb-1 md:flex-wrap md:overflow-visible" role="group" aria-label="Letra">
+        <div style={orden(3)} className="entra sin-barra mt-3 flex gap-1.5 overflow-x-auto px-5 pb-1 md:flex-wrap md:overflow-visible" role="group" aria-label="Letra">
           <button
             onClick={() => setLetra(null)} aria-pressed={!letra}
             className={cn("h-9 shrink-0 rounded-[11px] border px-3 text-[14px] font-semibold", !letra ? "border-tinta bg-tinta text-white" : "border-linea bg-white text-gris")}
@@ -118,9 +118,9 @@ export function Clientas({ alSalir }: { alSalir: () => void }) {
       {!clientas && !error && <Cargando />}
 
       {clientas && clientas.length === 0 && (
-        <div className="mx-5 mt-8 rounded-3xl border border-linea bg-white px-6 py-10 text-center">
+        <div className="entra mx-5 mt-8 rounded-3xl border border-linea bg-white px-6 py-10 text-center">
           <UserPlus className="mx-auto size-8 text-malva" aria-hidden />
-          <p className="mt-3 font-serif text-[26px] leading-tight">Todavía no hay clientas</p>
+          <p className="mt-3 text-[20px] font-bold tracking-tight">Todavía no hay clientas</p>
           <p className="mt-2 text-[15px] text-gris">Cargá la primera y empezá a anotar sus visitas y tinturas.</p>
         </div>
       )}
@@ -129,15 +129,15 @@ export function Clientas({ alSalir }: { alSalir: () => void }) {
         <p className="px-5 py-10 text-center text-[15px] text-gris">No hay ninguna clienta con "{buscar}".</p>
       )}
 
-      {grupos.map((g) => (
+      {grupos.map((g, ng) => (
         <section key={g.letra}>
-          <h2 className="px-5 pb-1 pt-4 text-[28px] leading-none text-malva">{g.letra}</h2>
+          <h2 style={orden(4 + ng)} className="entra px-5 pb-1 pt-5 text-[13px] font-semibold tracking-normal text-malva">{g.letra}</h2>
           <ul className="md:grid md:grid-cols-2 md:gap-x-6 md:px-5">
-            {g.items.map((c) => {
+            {g.items.map((c, n) => {
               const aviso = avisoAusencia(c.primera, c.ultima, c.visitas);
               return (
-                <li key={c.id}>
-                  <button onClick={() => ir(`/clienta/${c.id}`)} className="flex w-full items-center gap-3 border-b border-linea px-5 py-3 text-left active:bg-rosa/50 md:rounded-xl md:px-3 md:hover:bg-rosa/40">
+                <li key={c.id} className="entra" style={orden(4 + ng + n)}>
+                  <button onClick={() => ir(`/clienta/${c.id}`)} className="flex w-full items-center gap-3 border-b border-linea px-5 py-3 text-left transition-[background-color,transform] duration-150 active:scale-[0.99] active:bg-rosa/50 md:rounded-xl md:px-3 md:hover:bg-rosa/40">
                     <Inicial nombre={c.nombre} />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[16px] font-medium">{c.nombre}</span>

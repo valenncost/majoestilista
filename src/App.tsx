@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, cuandoVenzaLaSesion } from "@/lib/api";
 import { useRuta } from "@/lib/navegacion";
+import { vigilarVersion } from "@/lib/version";
 import { Avisos } from "@/ui";
 import { Acceso } from "@/pantallas/Acceso";
 import { Clientas } from "@/pantallas/Clientas";
@@ -14,6 +15,8 @@ type Estado = { configurada: boolean; logueada: boolean } | null;
 export default function App() {
   const [estado, setEstado] = useState<Estado>(null);
   const [sinConexion, setSinConexion] = useState(false);
+  const [nueva, setNueva] = useState(false);
+  useEffect(() => vigilarVersion(() => setNueva(true)), []);
   const ruta = useRuta();
 
   const revisar = () =>
@@ -29,7 +32,7 @@ export default function App() {
   if (sinConexion)
     return (
       <main className="mx-auto flex min-h-svh max-w-sm flex-col items-center justify-center px-6 text-center">
-        <p className="font-serif text-[30px] leading-tight">No hay conexión</p>
+        <p className="text-[24px] font-bold tracking-tight">No hay conexión</p>
         <p className="mt-2 text-[15px] text-gris">Revisá internet y volvé a intentar.</p>
         <button onClick={revisar} className="mt-6 h-12 rounded-2xl bg-tinta px-6 font-semibold text-white">Reintentar</button>
       </main>
@@ -55,6 +58,13 @@ export default function App() {
     <>
       <div key={camino}>{pantalla}</div>
       <Avisos />
+      {nueva && (
+        <div className="fixed inset-x-0 top-0 z-[70] flex justify-center px-4 pt-[max(env(safe-area-inset-top),10px)]">
+          <button onClick={() => location.reload()} className="despliega flex h-11 items-center gap-2 rounded-full bg-tinta px-5 text-[14px] font-semibold text-white shadow-lg">
+            Hay una versión nueva · Tocá para actualizar
+          </button>
+        </div>
+      )}
     </>
   );
 }

@@ -2,9 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { api } from "@/lib/api";
 import type { VisitaDia } from "@/lib/tipos";
-import { cantidad, diaCorto, fechaConDia, hoyIso, mesAnio, aFecha, sumarDias } from "@/lib/util";
+import { cantidad, diaCorto, fechaConDia, hoyIso, mesAnio, aFecha, plata, sumarDias, textoPago } from "@/lib/util";
 import { cn, ir } from "@/lib/navegacion";
-import { Cargando, Inicial, Pantalla, Volver } from "@/ui";
+import { Cargando, Inicial, Pantalla, Volver, orden } from "@/ui";
 
 // Días pasados: quiénes vinieron y qué se usó
 export function PorDia() {
@@ -34,9 +34,9 @@ export function PorDia() {
   return (
     <Pantalla>
       <div className="px-4 pt-[max(env(safe-area-inset-top),8px)]"><Volver a="/" texto="Clientas" /></div>
-      <div className="flex items-end justify-between px-5 pb-4 pt-1">
+      <div className="entra flex items-end justify-between px-5 pb-4 pt-1">
         <div>
-          <h1 className="text-[34px] leading-none">Por día</h1>
+          <h1 className="text-[28px] leading-tight">Por día</h1>
           <p className="mt-1 text-[13px] text-gris">{mesAnio(dia)}</p>
         </div>
         <label className="text-[13px] font-semibold text-malva">
@@ -46,13 +46,13 @@ export function PorDia() {
         </label>
       </div>
 
-      <div className="flex items-center gap-1.5 px-3 md:max-w-2xl">
+      <div className="entra flex items-center gap-1.5 px-3 md:max-w-2xl" style={orden(1)}>
         <button onClick={() => setDia(sumarDias(semana[0], -7))} aria-label="Semana anterior" className="grid size-9 shrink-0 place-items-center text-gris"><ChevronLeft className="size-5" aria-hidden /></button>
         {semana.map((d) => {
           const futuro = d > hoy;
           return (
             <button key={d} onClick={() => setDia(d)} disabled={futuro} aria-pressed={d === dia}
-              className={cn("flex h-[62px] flex-1 flex-col items-center justify-center rounded-2xl border text-[12px] transition-colors",
+              className={cn("flex h-[62px] flex-1 flex-col items-center justify-center rounded-2xl border text-[12px] transition-[background-color,color,border-color,transform] duration-200 active:scale-[0.94]",
                 d === dia ? "border-tinta bg-tinta text-white/70" : "border-linea bg-white text-gris", futuro && "opacity-35")}>
               {diaCorto(d)}
               <span className={cn("cifra text-[17px] font-semibold", d === dia ? "text-white" : "text-tinta")}>{Number(d.slice(8))}</span>
@@ -63,18 +63,18 @@ export function PorDia() {
         <button onClick={() => setDia(sumarDias(semana[0], 7) > hoy ? hoy : sumarDias(semana[0], 7))} disabled={semana[5] >= hoy} aria-label="Semana siguiente" className="grid size-9 shrink-0 place-items-center text-gris disabled:opacity-30"><ChevronRight className="size-5" aria-hidden /></button>
       </div>
 
-      <h2 className="px-5 pt-5 font-sans text-[16px] font-semibold">{fechaConDia(dia)}</h2>
+      <h2 className="px-5 pt-5 text-[16px] font-semibold tracking-normal">{fechaConDia(dia)}</h2>
       {visitas && visitas.length > 0 && (
         <p className="px-5 pt-0.5 text-[13px] text-gris">
           {visitas.length === 1 ? "1 clienta" : `${visitas.length} clientas`}{totalTintura > 0 ? ` · ${cantidad(totalTintura, "g")} de tintura` : ""}
         </p>
       )}
 
-      {!visitas && <Cargando />}
-      {visitas && visitas.length === 0 && <p className="px-5 py-8 text-[15px] text-gris">Ese día no hay visitas anotadas.</p>}
+      {!visitas && <Cargando filas={3} />}
+      {visitas && visitas.length === 0 && <p className="entra px-5 py-8 text-[15px] text-gris">Ese día no hay visitas anotadas.</p>}
       <ul className="mt-2 md:grid md:grid-cols-2 md:gap-x-6 md:px-5">
-        {(visitas || []).map((v) => (
-          <li key={v.id}>
+        {(visitas || []).map((v, n) => (
+          <li key={v.id} className="entra" style={orden(n)}>
             <button onClick={() => ir(`/clienta/${v.clienta_id}`)} className="flex w-full items-center gap-3 border-b border-linea px-5 py-3 text-left md:rounded-xl md:px-3 md:hover:bg-rosa/40">
               <Inicial nombre={v.nombre} />
               <span className="min-w-0 flex-1">
@@ -83,6 +83,12 @@ export function PorDia() {
                   {[v.servicio, v.items.map((i) => `${i.nombre} ${cantidad(i.cantidad, i.unidad)}`).join(" + ")].filter(Boolean).join(" · ") || "Visita"}
                 </span>
               </span>
+              {(v.cobro != null || v.pago) && (
+                <span className="shrink-0 text-right">
+                  {v.cobro != null && <span className="cifra block text-[15px] font-semibold">{plata(v.cobro)}</span>}
+                  {v.pago && <span className="block text-[12px] text-gris">{textoPago(v.pago)}</span>}
+                </span>
+              )}
             </button>
           </li>
         ))}

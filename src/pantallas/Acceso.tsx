@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { api } from "@/lib/api";
-import { Boton, Campo, MensajeError, claseInput } from "@/ui";
+import { Boton, Campo, MensajeError, claseInput, orden } from "@/ui";
 
 // Entrar con contraseña, o crearla la primera vez con el código de configuración
 export function Acceso({ configurada, alEntrar }: { configurada: boolean; alEntrar: () => void }) {
@@ -27,12 +27,12 @@ export function Acceso({ configurada, alEntrar }: { configurada: boolean; alEntr
 
   return (
     <main className="mx-auto flex min-h-svh max-w-sm flex-col justify-center px-6 py-10">
-      <img src="/logo-majos.png" alt="Estilista MajoS" width={112} height={112} className="mx-auto size-28 rounded-full" />
-      <h1 className="mt-6 text-center text-[38px] leading-none">{configurada ? "Hola, Majo" : "Creá tu contraseña"}</h1>
+      <img src="/logo-majos.png" alt="Estilista MajoS" width={112} height={112} className="crece mx-auto size-28 rounded-full" />
+      <h1 style={orden(2)} className="entra mt-6 text-center text-[30px] leading-tight">{configurada ? "Hola, Majo" : "Creá tu contraseña"}</h1>
       <p className="mt-3 text-center text-[15px] text-gris">
         {configurada ? "Entrá a tu fichero de clientas." : "Es la primera vez. Poné el código que te pasaron y elegí tu contraseña."}
       </p>
-      <form onSubmit={enviar} className="mt-8 flex flex-col gap-4">
+      <form onSubmit={enviar} style={orden(4)} className="entra mt-8 flex flex-col gap-4">
         {!configurada && (
           <Campo etiqueta="Código">
             <input className={`${claseInput} uppercase tracking-wider`} value={codigo} onChange={(e) => setCodigo(e.target.value)}

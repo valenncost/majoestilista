@@ -106,3 +106,7 @@ export function colorProducto(p: { tipo?: string | null; nombre: string }) {
   const n = Math.min(10, Math.max(1, Number(m[1])));
   return ALTURAS[n];
 }
+
+// Plata: 25000 → "$ 25.000"
+export const plata = (n: number) => `$ ${Math.round(n).toLocaleString("es-AR")}`;
+export const textoPago = (p: string) => (p === "efectivo" ? "Efectivo" : p === "transferencia" ? "Transferencia" : "");

@@ -5,5 +5,5 @@ compatibility_date = "2026-11-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "majoestilista"
-database_id = "local-majoestilista"
+database_id = "5d8a3b2c-a261-41c5-9b08-66c64012edee"
 migrations_dir = "migrations"

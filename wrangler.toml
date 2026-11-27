@@ -1,0 +1,9 @@
+name = "majoestilista"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-11-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "majoestilista"
+database_id = "local-majoestilista"
+migrations_dir = "migrations"

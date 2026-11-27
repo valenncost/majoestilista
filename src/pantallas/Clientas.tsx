@@ -1,0 +1,161 @@
+import { useEffect, useMemo, useState } from "react";
+import { CalendarDays, Download, LogOut, MoreHorizontal, Search, UserPlus } from "lucide-react";
+import { api } from "@/lib/api";
+import type { ClientaResumen } from "@/lib/tipos";
+import { avisoAusencia, fechaCorta, letraDe, ordenar, sinTildes } from "@/lib/util";
+import { cn, ir } from "@/lib/navegacion";
+import { BotonFlotante, Cargando, Encabezado, Inicial, Pantalla, Tabs } from "@/ui";
+
+const LETRAS = "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ".split("");
+
+export function Clientas({ alSalir }: { alSalir: () => void }) {
+  const [clientas, setClientas] = useState<ClientaResumen[] | null>(null);
+  const [error, setError] = useState("");
+  const [buscar, setBuscar] = useState("");
+  const [letra, setLetra] = useState<string | null>(() => sessionStorage.getItem("letra"));
+  const [menu, setMenu] = useState(false);
+
+  useEffect(() => {
+    api<ClientaResumen[]>("clientas").then((c) => setClientas(ordenar(c))).catch((e) => setError(e.message));
+  }, []);
+  useEffect(() => {
+    if (letra) sessionStorage.setItem("letra", letra); else sessionStorage.removeItem("letra");
+  }, [letra]);
+
+  const conLetra = useMemo(() => new Set((clientas || []).map((c) => letraDe(c.nombre))), [clientas]);
+
+  const lista = useMemo(() => {
+    if (!clientas) return [];
+    const q = sinTildes(buscar.trim().toLowerCase());
+    if (q) return clientas.filter((c) => sinTildes(c.nombre.toLowerCase()).includes(q) || c.telefono.replace(/\D/g, "").includes(q.replace(/\D/g, "") || "—"));
+    if (letra) return clientas.filter((c) => letraDe(c.nombre) === letra);
+    return clientas;
+  }, [clientas, buscar, letra]);
+
+  // Agrupa por letra para mostrar los títulos A, B, C…
+  const grupos = useMemo(() => {
+    const g: { letra: string; items: ClientaResumen[] }[] = [];
+    for (const c of lista) {
+      const l = letraDe(c.nombre);
+      if (!g.length || g[g.length - 1].letra !== l) g.push({ letra: l, items: [] });
+      g[g.length - 1].items.push(c);
+    }
+    return g;
+  }, [lista]);
+
+  async function salir() {
+    await api("salir", { metodo: "POST" }).catch(() => {});
+    alSalir();
+  }
+
+  return (
+    <Pantalla conTabs>
+      <Encabezado
+        titulo="Clientas"
+        bajada={clientas ? (clientas.length === 1 ? "1 clienta" : `${clientas.length} clientas`) : undefined}
+        logo
+        derecha={
+          <>
+            <button onClick={() => ir("/dia")} className="flex h-10 items-center gap-1.5 rounded-full border border-linea bg-white px-3.5 text-[13px] font-semibold">
+              <CalendarDays className="size-4" aria-hidden /> Por día
+            </button>
+            <div className="relative">
+              <button onClick={() => setMenu((m) => !m)} aria-label="Más opciones" aria-expanded={menu} className="grid size-10 place-items-center rounded-full border border-linea bg-white">
+                <MoreHorizontal className="size-5" aria-hidden />
+              </button>
+              {menu && (
+                <>
+                  <div className="fixed inset-0 z-30" onClick={() => setMenu(false)} />
+                  <div className="absolute right-0 top-12 z-40 w-56 overflow-hidden rounded-2xl border border-linea bg-white shadow-[0_12px_32px_rgba(30,26,28,.14)] animate-[aparecer_150ms_var(--ease-salida)]">
+                    <a href="/api/copia" download className="flex h-12 items-center gap-3 px-4 text-[15px]" onClick={() => setMenu(false)}>
+                      <Download className="size-[18px] text-gris" aria-hidden /> Descargar copia
+                    </a>
+                    <button onClick={salir} className="flex h-12 w-full items-center gap-3 border-t border-linea px-4 text-[15px]">
+                      <LogOut className="size-[18px] text-gris" aria-hidden /> Cerrar sesión
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
+          </>
+        }
+      />
+
+      <div className="px-5">
+        <label className="flex h-12 items-center gap-2.5 rounded-2xl border border-linea bg-white px-4 focus-within:border-malva">
+          <Search className="size-[18px] text-gris" aria-hidden />
+          <span className="sr-only">Buscar clienta</span>
+          <input
+            value={buscar} onChange={(e) => setBuscar(e.target.value)} type="search" placeholder="Buscar por nombre o teléfono…"
+            className="h-full w-full bg-transparent text-[16px] outline-none placeholder:text-gris/70"
+          />
+        </label>
+      </div>
+
+      {!buscar && (
+        <div className="sin-barra mt-3 flex gap-1.5 overflow-x-auto px-5 pb-1" role="group" aria-label="Letra">
+          <button
+            onClick={() => setLetra(null)} aria-pressed={!letra}
+            className={cn("h-9 shrink-0 rounded-[11px] border px-3 text-[14px] font-semibold", !letra ? "border-tinta bg-tinta text-white" : "border-linea bg-white text-gris")}
+          >Todas</button>
+          {LETRAS.map((l) => {
+            const hay = conLetra.has(l);
+            return (
+              <button
+                key={l} onClick={() => setLetra(letra === l ? null : l)} disabled={!hay} aria-pressed={letra === l}
+                className={cn(
+                  "h-9 w-9 shrink-0 rounded-[11px] border text-[14px] font-semibold transition-colors",
+                  letra === l ? "border-tinta bg-tinta text-white" : "border-linea bg-white text-gris",
+                  !hay && "opacity-35",
+                )}
+              >{l}</button>
+            );
+          })}
+        </div>
+      )}
+
+      {error && <p className="px-5 py-6 text-[15px] text-[#a33a3a]">{error}</p>}
+      {!clientas && !error && <Cargando />}
+
+      {clientas && clientas.length === 0 && (
+        <div className="mx-5 mt-8 rounded-3xl border border-linea bg-white px-6 py-10 text-center">
+          <UserPlus className="mx-auto size-8 text-malva" aria-hidden />
+          <p className="mt-3 font-serif text-[26px] leading-tight">Todavía no hay clientas</p>
+          <p className="mt-2 text-[15px] text-gris">Cargá la primera y empezá a anotar sus visitas y tinturas.</p>
+        </div>
+      )}
+
+      {clientas && clientas.length > 0 && lista.length === 0 && (
+        <p className="px-5 py-10 text-center text-[15px] text-gris">No hay ninguna clienta con "{buscar}".</p>
+      )}
+
+      {grupos.map((g) => (
+        <section key={g.letra}>
+          <h2 className="px-5 pb-1 pt-4 text-[28px] leading-none text-malva">{g.letra}</h2>
+          <ul>
+            {g.items.map((c) => {
+              const aviso = avisoAusencia(c.primera, c.ultima, c.visitas);
+              return (
+                <li key={c.id}>
+                  <button onClick={() => ir(`/clienta/${c.id}`)} className="flex w-full items-center gap-3 border-b border-linea px-5 py-3 text-left active:bg-rosa/50">
+                    <Inicial nombre={c.nombre} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[16px] font-medium">{c.nombre}</span>
+                      <span className="block truncate text-[13px] text-gris">
+                        {c.ultima ? `Última: ${fechaCorta(c.ultima)}${c.ultimo_servicio ? ` · ${c.ultimo_servicio.toLowerCase()}` : ""}` : "Sin visitas todavía"}
+                      </span>
+                    </span>
+                    {aviso && <span className="shrink-0 rounded-full bg-alerta-f px-2.5 py-1 text-[12px] font-semibold text-alerta">{aviso}</span>}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
+
+      <BotonFlotante onClick={() => ir("/clienta/nueva")}><span className="text-[20px] leading-none">+</span> Nueva clienta</BotonFlotante>
+      <Tabs />
+    </Pantalla>
+  );
+}

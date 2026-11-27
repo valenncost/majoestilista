@@ -1,0 +1,49 @@
+@import "tailwindcss";
+@import "@fontsource/instrument-serif/400.css";
+@import "@fontsource/inter-tight/400.css";
+@import "@fontsource/inter-tight/500.css";
+@import "@fontsource/inter-tight/600.css";
+
+/* Colores de MajoS: el rosa de su logo, tinta casi negra y un malva para acentos */
+@theme {
+  --color-fondo: #fbf7f9;
+  --color-rosa: #f4e8f1;
+  --color-rosa-2: #ebd6e3;
+  --color-malva: #9b5c78;
+  --color-tinta: #1e1a1c;
+  --color-gris: #7a7176;
+  --color-linea: #ece2e8;
+  --color-alerta: #b8692a;
+  --color-alerta-f: #fbefe3;
+  --color-wa: #1fae5b;
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-sans: "Inter Tight", system-ui, sans-serif;
+  --ease-salida: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-cajon: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+html { background: var(--color-fondo); }
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--color-tinta);
+  background: var(--color-fondo);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  font-size: 16px;
+}
+@layer base {
+  h1, h2 { font-family: var(--font-serif); font-weight: 400; text-wrap: balance; }
+  input, textarea, select, button { font: inherit; color: inherit; }
+}
+:focus-visible { outline: 2px solid var(--color-malva); outline-offset: 2px; border-radius: 6px; }
+.cifra { font-variant-numeric: tabular-nums; }
+.sin-barra { scrollbar-width: none; }
+.sin-barra::-webkit-scrollbar { display: none; }
+
+@keyframes subir { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes aparecer { from { opacity: 0; } to { opacity: 1; } }
+@keyframes aviso { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

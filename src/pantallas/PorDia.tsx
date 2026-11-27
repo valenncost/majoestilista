@@ -46,7 +46,7 @@ export function PorDia() {
         </label>
       </div>
 
-      <div className="flex items-center gap-1.5 px-3">
+      <div className="flex items-center gap-1.5 px-3 md:max-w-2xl">
         <button onClick={() => setDia(sumarDias(semana[0], -7))} aria-label="Semana anterior" className="grid size-9 shrink-0 place-items-center text-gris"><ChevronLeft className="size-5" aria-hidden /></button>
         {semana.map((d) => {
           const futuro = d > hoy;
@@ -72,10 +72,10 @@ export function PorDia() {
 
       {!visitas && <Cargando />}
       {visitas && visitas.length === 0 && <p className="px-5 py-8 text-[15px] text-gris">Ese día no hay visitas anotadas.</p>}
-      <ul className="mt-2">
+      <ul className="mt-2 md:grid md:grid-cols-2 md:gap-x-6 md:px-5">
         {(visitas || []).map((v) => (
           <li key={v.id}>
-            <button onClick={() => ir(`/clienta/${v.clienta_id}`)} className="flex w-full items-center gap-3 border-b border-linea px-5 py-3 text-left">
+            <button onClick={() => ir(`/clienta/${v.clienta_id}`)} className="flex w-full items-center gap-3 border-b border-linea px-5 py-3 text-left md:rounded-xl md:px-3 md:hover:bg-rosa/40">
               <Inicial nombre={v.nombre} />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[16px] font-medium">{v.nombre}</span>

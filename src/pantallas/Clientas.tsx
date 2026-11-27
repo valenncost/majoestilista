@@ -81,7 +81,7 @@ export function Clientas({ alSalir }: { alSalir: () => void }) {
         }
       />
 
-      <div className="px-5">
+      <div className="px-5 md:max-w-xl">
         <label className="flex h-12 items-center gap-2.5 rounded-2xl border border-linea bg-white px-4 focus-within:border-malva">
           <Search className="size-[18px] text-gris" aria-hidden />
           <span className="sr-only">Buscar clienta</span>
@@ -93,7 +93,7 @@ export function Clientas({ alSalir }: { alSalir: () => void }) {
       </div>
 
       {!buscar && (
-        <div className="sin-barra mt-3 flex gap-1.5 overflow-x-auto px-5 pb-1" role="group" aria-label="Letra">
+        <div className="sin-barra mt-3 flex gap-1.5 overflow-x-auto px-5 pb-1 md:flex-wrap md:overflow-visible" role="group" aria-label="Letra">
           <button
             onClick={() => setLetra(null)} aria-pressed={!letra}
             className={cn("h-9 shrink-0 rounded-[11px] border px-3 text-[14px] font-semibold", !letra ? "border-tinta bg-tinta text-white" : "border-linea bg-white text-gris")}
@@ -132,12 +132,12 @@ export function Clientas({ alSalir }: { alSalir: () => void }) {
       {grupos.map((g) => (
         <section key={g.letra}>
           <h2 className="px-5 pb-1 pt-4 text-[28px] leading-none text-malva">{g.letra}</h2>
-          <ul>
+          <ul className="md:grid md:grid-cols-2 md:gap-x-6 md:px-5">
             {g.items.map((c) => {
               const aviso = avisoAusencia(c.primera, c.ultima, c.visitas);
               return (
                 <li key={c.id}>
-                  <button onClick={() => ir(`/clienta/${c.id}`)} className="flex w-full items-center gap-3 border-b border-linea px-5 py-3 text-left active:bg-rosa/50">
+                  <button onClick={() => ir(`/clienta/${c.id}`)} className="flex w-full items-center gap-3 border-b border-linea px-5 py-3 text-left active:bg-rosa/50 md:rounded-xl md:px-3 md:hover:bg-rosa/40">
                     <Inicial nombre={c.nombre} />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[16px] font-medium">{c.nombre}</span>

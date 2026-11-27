@@ -4,9 +4,11 @@ import { cn, ir, useRuta } from "@/lib/navegacion";
 
 // ---------- estructura ----------
 
-export function Pantalla({ children, conTabs = false, className }: { children: ReactNode; conTabs?: boolean; className?: string }) {
+export const ANCHO = "max-w-lg md:max-w-3xl lg:max-w-5xl";
+
+export function Pantalla({ children, conTabs = false, angosta = false, className }: { children: ReactNode; conTabs?: boolean; angosta?: boolean; className?: string }) {
   return (
-    <div className={cn("mx-auto min-h-svh w-full max-w-lg bg-fondo", conTabs ? "pb-44" : "pb-32", className)}>
+    <div className={cn("mx-auto min-h-svh w-full bg-fondo md:px-4", angosta ? "max-w-lg" : ANCHO, conTabs ? "pb-44" : "pb-32", className)}>
       {children}
     </div>
   );
@@ -49,7 +51,7 @@ export function Tabs() {
   );
   return (
     <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-linea bg-white/95 pb-[max(env(safe-area-inset-bottom),10px)] backdrop-blur" aria-label="Secciones">
-      <div className="mx-auto flex max-w-lg">
+      <div className={cn("mx-auto flex", ANCHO)}>
         {tab(!enStock, "/", Users, "Clientas")}
         {tab(enStock, "/stock", Package, "Stock")}
       </div>
@@ -89,7 +91,7 @@ export function Boton({
 export function BotonFlotante({ children, onClick, conTabs = true }: { children: ReactNode; onClick: () => void; conTabs?: boolean }) {
   return (
     <div className={cn("pointer-events-none fixed inset-x-0 z-20", conTabs ? "bottom-[92px]" : "bottom-6")}>
-      <div className="mx-auto flex max-w-lg justify-end px-5">
+      <div className={cn("mx-auto flex justify-end px-5 md:px-9", ANCHO)}>
         <button
           onClick={onClick}
           className="pointer-events-auto flex h-14 items-center gap-2 rounded-full bg-tinta px-6 text-[15px] font-semibold text-white shadow-[0_10px_24px_rgba(30,26,28,.28)] transition-transform duration-150 ease-[var(--ease-salida)] active:scale-[0.97]"
@@ -132,7 +134,7 @@ export function Hoja({ abierta, alCerrar, titulo, children }: { abierta: boolean
   return (
     <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label={titulo}>
       <div className="absolute inset-0 bg-black/35 animate-[aparecer_200ms_var(--ease-salida)]" onClick={alCerrar} />
-      <div className="absolute inset-x-0 bottom-0 mx-auto flex max-h-[88svh] max-w-lg flex-col rounded-t-[28px] bg-fondo pb-[max(env(safe-area-inset-bottom),16px)] animate-[subir_320ms_var(--ease-cajon)]">
+      <div className="absolute inset-x-0 bottom-0 mx-auto flex max-h-[88svh] max-w-lg flex-col rounded-t-[28px] md:bottom-auto md:top-1/2 md:-translate-y-1/2 md:rounded-[28px] bg-fondo pb-[max(env(safe-area-inset-bottom),16px)] animate-[subir_320ms_var(--ease-cajon)]">
         <div className="flex items-center justify-between px-5 pb-2 pt-4">
           <h2 className="text-[26px]">{titulo}</h2>
           <button onClick={alCerrar} aria-label="Cerrar" className="grid size-11 place-items-center rounded-full text-gris">

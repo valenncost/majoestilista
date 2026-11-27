@@ -80,10 +80,10 @@ export function NuevaVisita({ clientaId, repetir }: { clientaId: number; repetir
   }
 
   if (error && !clienta) return <Pantalla><div className="px-5 pt-4"><Volver a={`/clienta/${clientaId}`} texto="Volver" /><p className="mt-6 text-[#a33a3a]">{error}</p></div></Pantalla>;
-  if (!clienta || !productos) return <Pantalla><Cargando /></Pantalla>;
+  if (!clienta || !productos) return <Pantalla angosta><Cargando /></Pantalla>;
 
   return (
-    <Pantalla>
+    <Pantalla angosta>
       <div className="px-4 pt-[max(env(safe-area-inset-top),8px)]">
         <Volver a={`/clienta/${clientaId}`} texto={clienta.nombre} />
       </div>

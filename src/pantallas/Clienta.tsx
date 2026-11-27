@@ -61,6 +61,8 @@ export function FichaClienta({ id }: { id: number }) {
         </button>
       </div>
 
+      <div className="md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] md:items-start md:gap-8">
+      <div className="md:sticky md:top-4">
       <div className="flex items-center gap-3.5 px-5 pb-4 pt-1">
         <Inicial nombre={c.nombre} grande />
         <div className="min-w-0">
@@ -89,7 +91,9 @@ export function FichaClienta({ id }: { id: number }) {
 
       {c.notas && <p className="mx-5 mt-2.5 whitespace-pre-line rounded-2xl bg-rosa px-4 py-3 text-[14px] text-[#4b3a43]">{c.notas}</p>}
 
-      <div className="flex items-baseline justify-between px-5 pb-2 pt-6">
+      </div>
+      <div>
+      <div className="flex items-baseline justify-between px-5 pb-2 pt-6 md:pt-2">
         <h2 className="font-sans text-[16px] font-semibold">Visitas</h2>
         <span className="text-[13px] text-gris">{c.visitas.length === 1 ? "1 en total" : `${c.visitas.length} en total`}</span>
       </div>
@@ -134,6 +138,8 @@ export function FichaClienta({ id }: { id: number }) {
           );
         })}
       </ul>
+      </div>
+      </div>
 
       <BotonFlotante conTabs={false} onClick={() => ir(`/clienta/${c.id}/visita`)}><span className="text-[20px] leading-none">+</span> Nueva visita</BotonFlotante>
     </Pantalla>
@@ -185,7 +191,7 @@ export function FormClienta({ id }: { id?: number }) {
   const wa = telefono ? linkWhatsApp(telefono) : null;
 
   return (
-    <Pantalla>
+    <Pantalla angosta>
       <div className="px-4 pt-[max(env(safe-area-inset-top),8px)]">
         <Volver a={id ? `/clienta/${id}` : "/"} texto={id ? "Volver" : "Clientas"} />
       </div>

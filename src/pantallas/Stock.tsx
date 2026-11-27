@@ -33,7 +33,7 @@ export function Stock() {
       <Encabezado titulo="Stock" logo bajada={productos ? (productos.length === 1 ? "1 producto" : `${productos.length} productos`) : undefined} />
 
       {productos && productos.length > 0 && (
-        <div className="px-5">
+        <div className="px-5 md:max-w-xl">
           <label className="flex h-12 items-center gap-2.5 rounded-2xl border border-linea bg-white px-4 focus-within:border-malva">
             <Search className="size-[18px] text-gris" aria-hidden />
             <span className="sr-only">Buscar producto</span>
@@ -65,7 +65,7 @@ export function Stock() {
         return (
           <section key={g.tipo} className="px-5">
             <h2 className="pb-2 pt-5 font-sans text-[13px] font-semibold tracking-wide text-gris">{g.titulo}</h2>
-            <ul className="flex flex-col gap-2">
+            <ul className="grid gap-2 md:grid-cols-2 md:gap-3">
               {items.map((p) => {
                 const total = totalStock(p);
                 const poco = quedaPoco(p);
@@ -234,7 +234,7 @@ export function FormProducto({ id }: { id?: number }) {
   const envase = tipo === "oxidante" ? "botella" : "tubo";
 
   return (
-    <Pantalla>
+    <Pantalla angosta>
       <div className="px-4 pt-[max(env(safe-area-inset-top),8px)]"><Volver a="/stock" texto="Stock" /></div>
       <h1 className="px-5 pb-5 pt-1 text-[34px] leading-none">{id ? "Editar producto" : "Nuevo producto"}</h1>
       {error && !listo && <p className="px-5 text-[#a33a3a]">{error}</p>}

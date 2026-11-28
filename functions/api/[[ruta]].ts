@@ -232,12 +232,8 @@ async function manejar({ request, env, params }: Ctx): Promise<Response> {
     if (metodo === "GET") {
       const clienta = await db.prepare("SELECT id, nombre, telefono, notas FROM clientas WHERE id = ?").bind(id).first();
       if (!clienta) return error("No existe esa clienta.", 404);
-      const { results: visitas } = await db.prepare("SELECT id, fecha, servicio, notas, cobro, pago FROM visitas WHERE clienta_id = ? ORDER BY fecha DESC, id DESC").bind(id).all<{ id: number }>();
-      const { results: items } = await db.prepare(`
-        SELECT i.visita_id, i.producto_id, i.nombre, i.marca, i.cantidad, i.unidad, p.tipo
-        FROM visita_items i JOIN visitas v ON v.id = i.visita_id LEFT JOIN productos p ON p.id = i.producto_id
-        WHERE v.clienta_id = ? ORDER BY i.id`).bind(id).all<{ visita_id: number }>();
-      return json({ ...clienta, visitas: visitas.map((v) => ({ ...v, items: items.filter((i) => i.visita_id === v.id) })) });
+      const { results: visitas } = await db.prepare("SELECT id, fecha, servicio, notas, cobro, pago FROM visitas WHERE clienta_id = ? ORDER BY fecha DESC, id DESC").bind(id).all();
+      return json({ ...clienta, visitas });
     }
     if (metodo === "PUT") {
       const b = await cuerpo();
@@ -340,11 +336,8 @@ async function manejar({ request, env, params }: Ctx): Promise<Response> {
     if (!esFecha(fecha)) return error("La fecha no es válida.");
     const { results: visitas } = await db.prepare(`
       SELECT v.id, v.fecha, v.servicio, v.notas, v.cobro, v.pago, c.id AS clienta_id, c.nombre
-      FROM visitas v JOIN clientas c ON c.id = v.clienta_id WHERE v.fecha = ? ORDER BY v.id`).bind(fecha).all<{ id: number }>();
-    const { results: items } = await db.prepare(`
-      SELECT i.visita_id, i.nombre, i.marca, i.cantidad, i.unidad FROM visita_items i
-      JOIN visitas v ON v.id = i.visita_id WHERE v.fecha = ? ORDER BY i.id`).bind(fecha).all<{ visita_id: number }>();
-    return json(visitas.map((v) => ({ ...v, items: items.filter((i) => i.visita_id === v.id) })));
+      FROM visitas v JOIN clientas c ON c.id = v.clienta_id WHERE v.fecha = ? ORDER BY v.id`).bind(fecha).all();
+    return json(visitas);
   }
 
   if (ruta === "dias" && metodo === "GET") {

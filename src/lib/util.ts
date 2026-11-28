@@ -1,5 +1,3 @@
-import type { Producto } from "./tipos";
-
 // ---------- fechas ----------
 const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 const MESES_CORTOS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
@@ -85,27 +83,10 @@ export const linkWhatsApp = (tel: string) => {
   return n ? `https://wa.me/${n}` : null;
 };
 
-// ---------- stock ----------
-export const cantidad = (n: number, unidad: string) => `${Number.isInteger(n) ? n : n.toFixed(1).replace(".", ",")} ${unidad}`;
-export const totalStock = (p: Producto) => p.abierto + p.cerrados * p.tamano;
-export const quedaPoco = (p: Producto) => totalStock(p) <= p.minimo;
-export function detalleStock(p: Producto) {
-  const partes: string[] = [];
-  if (p.abierto > 0) partes.push(`abierto ${cantidad(p.abierto, p.unidad)}`);
-  partes.push(p.cerrados === 1 ? "1 cerrado" : `${p.cerrados} cerrados`);
-  return partes.join(" · ");
-}
-export const nombreProducto = (p: { marca: string; nombre: string }) => [p.marca, p.nombre].filter(Boolean).join(" ");
-
-// Color aproximado según la altura del tono (7/1 → 7, rubio medio)
-const ALTURAS = ["#1b1612", "#231b16", "#33261d", "#432f22", "#563c2a", "#6b4c34", "#86613f", "#a17a52", "#bd9a6c", "#d8bb8d", "#e9d4ae"];
-export function colorProducto(p: { tipo?: string | null; nombre: string }) {
-  if (p.tipo === "oxidante") return "#ece7de";
-  const m = p.nombre.match(/^\s*(\d{1,2})/);
-  if (!m) return "#d9c7d1";
-  const n = Math.min(10, Math.max(1, Number(m[1])));
-  return ALTURAS[n];
-}
+// Servicios que se sacaron: no se muestran en las visitas viejas
+const SACADOS = ["tintura", "decoloración", "decoloracion", "tratamiento"];
+export const limpiarServicio = (s: string | null | undefined) =>
+  (s || "").split(" + ").map((x) => x.trim()).filter((x) => x && !SACADOS.includes(x.toLowerCase())).join(" + ");
 
 // Plata: 25000 → "$ 25.000"
 export const plata = (n: number) => `$ ${Math.round(n).toLocaleString("es-AR")}`;

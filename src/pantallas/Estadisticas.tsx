@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { api } from "@/lib/api";
 import type { Pago } from "@/lib/tipos";
-import { aIso, hoyIso, plata } from "@/lib/util";
+import { aIso, hoyIso, limpiarServicio, plata } from "@/lib/util";
 import { Cargando, Encabezado, Pantalla, Tabs, orden } from "@/ui";
 
 type Fila = { fecha: string; servicio: string; cobro: number | null; pago: Pago; clienta_id: number };
@@ -47,7 +47,7 @@ export function Estadisticas() {
 
     const porServicio = new Map<string, { veces: number }>();
     for (const f of delMes) {
-      for (const s of (f.servicio || "Sin servicio").split(" + ")) {
+      for (const s of (limpiarServicio(f.servicio) || "Sin servicio").split(" + ")) {
         const x = porServicio.get(s) || { veces: 0 };
         x.veces++;
         porServicio.set(s, x);

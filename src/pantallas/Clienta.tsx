@@ -2,30 +2,15 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Pencil, Trash2 } from "lucide-react";
 import { api } from "@/lib/api";
 import type { Clienta, Visita } from "@/lib/tipos";
-import { cantidad, colorProducto, fechaCorta, fechaLarga, linkWhatsApp, nombreProducto, plata, textoPago } from "@/lib/util";
+import { fechaCorta, fechaLarga, limpiarServicio, linkWhatsApp, plata, textoPago } from "@/lib/util";
 import { ir } from "@/lib/navegacion";
-import { Boton, BotonFlotante, Campo, Cargando, CargandoFicha, Inicial, MensajeError, Pantalla, Punto, Volver, avisar, claseInput, orden } from "@/ui";
+import { Boton, BotonFlotante, Campo, Cargando, CargandoFicha, Inicial, MensajeError, Pantalla, Volver, avisar, claseInput, orden } from "@/ui";
 
 function IconoWhatsApp() {
   return (
     <svg viewBox="0 0 24 24" className="size-5" fill="currentColor" aria-hidden>
       <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.7-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z" />
     </svg>
-  );
-}
-
-function Formula({ visita }: { visita: Visita }) {
-  if (!visita.items.length) return null;
-  return (
-    <ul className="mt-3 flex flex-col gap-1.5">
-      {visita.items.map((i, n) => (
-        <li key={n} className="flex items-center gap-2.5 text-[14.5px]">
-          <Punto color={colorProducto(i)} />
-          <span className="min-w-0 flex-1 truncate">{nombreProducto(i)}</span>
-          <span className="cifra font-semibold">{cantidad(i.cantidad, i.unidad)}</span>
-        </li>
-      ))}
-    </ul>
   );
 }
 
@@ -107,8 +92,7 @@ export function FichaClienta({ id }: { id: number }) {
                 <span className="min-w-0">
                   <span className="block text-[15px] font-semibold">{fechaLarga(v.fecha)}</span>
                   <span className="block text-[13px] text-gris">
-                    {v.servicio || "Visita"}
-                    {!expandida && v.items.length > 0 && ` · ${v.items.map((i) => `${i.nombre} ${cantidad(i.cantidad, i.unidad)}`).join(" + ")}`}
+                    {limpiarServicio(v.servicio) || "Visita"}
                   </span>
                 </span>
                 {v.cobro != null && (
@@ -121,7 +105,6 @@ export function FichaClienta({ id }: { id: number }) {
               </button>
               {expandida && (
                 <div className={n === 0 ? undefined : "despliega"}>
-                  <Formula visita={v} />
                   {v.notas && <p className="mt-2.5 whitespace-pre-line text-[14px] text-gris">{v.notas}</p>}
                   <div className="mt-3.5 flex gap-2">
                     <Boton variante="rosa" className="h-11 flex-1 text-[14px]" onClick={() => ir(`/clienta/${c.id}/visita/${v.id}`)}>

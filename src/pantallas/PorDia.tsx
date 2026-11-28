@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { api } from "@/lib/api";
 import type { VisitaDia } from "@/lib/tipos";
-import { diaCorto, fechaConDia, hoyIso, mesAnio, aFecha, plata, sumarDias, textoPago } from "@/lib/util";
+import { diaCorto, limpiarServicio, fechaConDia, hoyIso, mesAnio, aFecha, plata, sumarDias, textoPago } from "@/lib/util";
 import { cn, ir } from "@/lib/navegacion";
 import { Cargando, Inicial, Pantalla, Volver, orden } from "@/ui";
 
@@ -80,7 +80,7 @@ export function PorDia() {
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[16px] font-medium">{v.nombre}</span>
                 <span className="block truncate text-[13px] text-gris">
-                  {v.servicio || "Visita"}
+                  {limpiarServicio(v.servicio) || "Visita"}
                 </span>
               </span>
               {(v.cobro != null || v.pago) && (

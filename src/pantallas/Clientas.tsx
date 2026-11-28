@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { CalendarDays, Download, LogOut, MoreHorizontal, Search, UserPlus } from "lucide-react";
 import { api } from "@/lib/api";
 import type { ClientaResumen } from "@/lib/tipos";
-import { avisoAusencia, fechaCorta, letraDe, ordenar, sinTildes } from "@/lib/util";
+import { avisoAusencia, fechaCorta, letraDe, limpiarServicio, ordenar, sinTildes } from "@/lib/util";
 import { cn, ir } from "@/lib/navegacion";
 import { BotonFlotante, Cargando, Encabezado, Inicial, Pantalla, Tabs, orden } from "@/ui";
 
@@ -142,7 +142,7 @@ export function Clientas({ alSalir }: { alSalir: () => void }) {
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[16px] font-medium">{c.nombre}</span>
                       <span className="block truncate text-[13px] text-gris">
-                        {c.ultima ? `Última: ${fechaCorta(c.ultima)}${c.ultimo_servicio ? ` · ${c.ultimo_servicio.toLowerCase()}` : ""}` : "Sin visitas todavía"}
+                        {c.ultima ? `Última: ${fechaCorta(c.ultima)}${limpiarServicio(c.ultimo_servicio) ? ` · ${limpiarServicio(c.ultimo_servicio).toLowerCase()}` : ""}` : "Sin visitas todavía"}
                       </span>
                     </span>
                     {aviso && <span className="shrink-0 rounded-full bg-alerta-f px-2.5 py-1 text-[12px] font-semibold text-alerta">{aviso}</span>}

@@ -212,10 +212,6 @@ export function CargandoFicha() {
 
 export const orden = (i: number) => ({ "--i": i }) as CSSProperties;
 
-export function Punto({ color }: { color: string }) {
-  return <span className="inline-block size-4 shrink-0 rounded-full shadow-[inset_0_0_0_1px_rgba(0,0,0,.08)]" style={{ background: color }} />;
-}
-
 export function Inicial({ nombre, grande }: { nombre: string; grande?: boolean }) {
   const ini = nombre.trim().split(/\s+/).slice(0, 2).map((p) => p[0]?.toUpperCase() || "").join("");
   return (

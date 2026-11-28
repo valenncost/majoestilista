@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import type { Clienta, Pago } from "@/lib/tipos";
-import { hoyIso } from "@/lib/util";
+import { hoyIso, limpiarServicio } from "@/lib/util";
 import { cn, ir } from "@/lib/navegacion";
 import { Boton, Campo, Cargando, MensajeError, Pantalla, Volver, avisar, claseInput, orden } from "@/ui";
 
@@ -30,7 +30,7 @@ export function NuevaVisita({ clientaId, visitaId }: { clientaId: number; visita
         const v = c.visitas.find((x) => x.id === visitaId);
         if (!v) return setError("No existe esa visita.");
         setFecha(v.fecha);
-        const partes = v.servicio.split(" + ").filter(Boolean);
+        const partes = limpiarServicio(v.servicio).split(" + ").filter(Boolean);
         const otros = partes.filter((s) => !SERVICIOS.includes(s));
         setServicios([...partes.filter((s) => SERVICIOS.includes(s)), ...(otros.length ? ["Otro"] : [])]);
         setOtro(otros.join(" + "));

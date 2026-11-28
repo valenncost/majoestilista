@@ -2,11 +2,11 @@ import { useEffect, useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { api } from "@/lib/api";
 import type { VisitaDia } from "@/lib/tipos";
-import { cantidad, diaCorto, fechaConDia, hoyIso, mesAnio, aFecha, plata, sumarDias, textoPago } from "@/lib/util";
+import { diaCorto, fechaConDia, hoyIso, mesAnio, aFecha, plata, sumarDias, textoPago } from "@/lib/util";
 import { cn, ir } from "@/lib/navegacion";
 import { Cargando, Inicial, Pantalla, Volver, orden } from "@/ui";
 
-// Días pasados: quiénes vinieron y qué se usó
+// Días pasados: quiénes vinieron y cuánto se cobró
 export function PorDia() {
   const [dia, setDia] = useState(() => sessionStorage.getItem("dia") || hoyIso());
   const [visitas, setVisitas] = useState<VisitaDia[] | null>(null);
@@ -29,7 +29,7 @@ export function PorDia() {
     api<{ fecha: string }[]>(`dias?desde=${semana[0]}&hasta=${semana[5]}`).then((r) => setConVisitas(new Set(r.map((x) => x.fecha)))).catch(() => {});
   }, [semana[0]]);
 
-  const totalTintura = (visitas || []).flatMap((v) => v.items).filter((i) => i.unidad === "g").reduce((s, i) => s + i.cantidad, 0);
+  const totalDia = (visitas || []).reduce((s, v) => s + (v.cobro || 0), 0);
 
   return (
     <Pantalla>
@@ -66,7 +66,7 @@ export function PorDia() {
       <h2 className="px-5 pt-5 text-[16px] font-semibold tracking-normal">{fechaConDia(dia)}</h2>
       {visitas && visitas.length > 0 && (
         <p className="px-5 pt-0.5 text-[13px] text-gris">
-          {visitas.length === 1 ? "1 clienta" : `${visitas.length} clientas`}{totalTintura > 0 ? ` · ${cantidad(totalTintura, "g")} de tintura` : ""}
+          {visitas.length === 1 ? "1 clienta" : `${visitas.length} clientas`}{totalDia > 0 ? ` · ${plata(totalDia)} cobrado` : ""}
         </p>
       )}
 
@@ -80,7 +80,7 @@ export function PorDia() {
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[16px] font-medium">{v.nombre}</span>
                 <span className="block truncate text-[13px] text-gris">
-                  {[v.servicio, v.items.map((i) => `${i.nombre} ${cantidad(i.cantidad, i.unidad)}`).join(" + ")].filter(Boolean).join(" · ") || "Visita"}
+                  {v.servicio || "Visita"}
                 </span>
               </span>
               {(v.cobro != null || v.pago) && (

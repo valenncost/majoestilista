@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Pencil, Trash2 } from "lucide-react";
 import { api } from "@/lib/api";
 import type { Clienta, Visita } from "@/lib/tipos";
-import { cantidad, colorProducto, fechaCorta, fechaLarga, frecuenciaDias, linkWhatsApp, nombreProducto, plata, textoFrecuencia, textoPago } from "@/lib/util";
+import { cantidad, colorProducto, fechaCorta, fechaLarga, linkWhatsApp, nombreProducto, plata, textoPago } from "@/lib/util";
 import { ir } from "@/lib/navegacion";
 import { Boton, BotonFlotante, Campo, Cargando, CargandoFicha, Inicial, MensajeError, Pantalla, Punto, Volver, avisar, claseInput, orden } from "@/ui";
 
@@ -38,7 +38,7 @@ export function FichaClienta({ id }: { id: number }) {
   useEffect(() => { cargar(); }, [id]);
 
   async function borrarVisita(v: Visita) {
-    if (!confirm(`¿Borrar la visita del ${fechaLarga(v.fecha)}? Lo que se usó vuelve al stock.`)) return;
+    if (!confirm(`¿Borrar la visita del ${fechaLarga(v.fecha)}? No se puede deshacer.`)) return;
     await api(`visitas/${v.id}`, { metodo: "DELETE" });
     avisar("Visita borrada");
     cargar();
@@ -48,8 +48,6 @@ export function FichaClienta({ id }: { id: number }) {
   if (!c) return <Pantalla><CargandoFicha /></Pantalla>;
 
   const ultima = c.visitas[0];
-  const primera = c.visitas[c.visitas.length - 1];
-  const frec = frecuenciaDias(primera?.fecha ?? null, ultima?.fecha ?? null, c.visitas.length);
   const wa = c.telefono ? linkWhatsApp(c.telefono) : null;
 
   return (
@@ -78,14 +76,10 @@ export function FichaClienta({ id }: { id: number }) {
       )}
       {c.telefono && !wa && <p className="mx-5 mb-3 text-[13px] text-gris">El teléfono no parece completo para armar el WhatsApp. Revisalo en Editar.</p>}
 
-      <div className="entra grid grid-cols-2 gap-2.5 px-5" style={orden(4)}>
+      <div className="entra px-5" style={orden(4)}>
         <div className="rounded-2xl border border-linea bg-white px-4 py-3">
           <p className="text-[12px] text-gris">Última visita</p>
           <p className="mt-0.5 text-[19px] font-semibold">{ultima ? fechaCorta(ultima.fecha) : "—"}</p>
-        </div>
-        <div className="rounded-2xl border border-linea bg-white px-4 py-3">
-          <p className="text-[12px] text-gris">Viene cada</p>
-          <p className="mt-0.5 text-[19px] font-semibold">{frec ? textoFrecuencia(frec) : "—"}</p>
         </div>
       </div>
 
@@ -130,11 +124,9 @@ export function FichaClienta({ id }: { id: number }) {
                   <Formula visita={v} />
                   {v.notas && <p className="mt-2.5 whitespace-pre-line text-[14px] text-gris">{v.notas}</p>}
                   <div className="mt-3.5 flex gap-2">
-                    {v.items.length > 0 && (
-                      <Boton variante="rosa" className="h-11 flex-1 text-[14px]" onClick={() => ir(`/clienta/${c.id}/visita?repetir=${v.id}`)}>
-                        Repetir esta fórmula
-                      </Boton>
-                    )}
+                    <Boton variante="rosa" className="h-11 flex-1 text-[14px]" onClick={() => ir(`/clienta/${c.id}/visita/${v.id}`)}>
+                      <Pencil className="size-4" aria-hidden /> Editar visita
+                    </Boton>
                     <button onClick={() => borrarVisita(v)} aria-label={`Borrar visita del ${fechaLarga(v.fecha)}`} className="grid size-11 place-items-center rounded-2xl border border-linea text-gris">
                       <Trash2 className="size-[18px]" aria-hidden />
                     </button>

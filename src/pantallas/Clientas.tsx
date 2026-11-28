@@ -121,7 +121,7 @@ export function Clientas({ alSalir }: { alSalir: () => void }) {
         <div className="entra mx-5 mt-8 rounded-3xl border border-linea bg-white px-6 py-10 text-center">
           <UserPlus className="mx-auto size-8 text-malva" aria-hidden />
           <p className="mt-3 text-[20px] font-bold tracking-tight">Todavía no hay clientas</p>
-          <p className="mt-2 text-[15px] text-gris">Cargá la primera y empezá a anotar sus visitas y tinturas.</p>
+          <p className="mt-2 text-[15px] text-gris">Cargá la primera y empezá a anotar sus visitas y cobros.</p>
         </div>
       )}
 

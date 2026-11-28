@@ -1,5 +1,5 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
-import { ChevronLeft, Package, Users, X } from "lucide-react";
+import { BarChart3, ChevronLeft, Users, X } from "lucide-react";
 import { cn, ir, useRuta } from "@/lib/navegacion";
 
 // ---------- estructura ----------
@@ -40,7 +40,7 @@ export function Encabezado({ titulo, bajada, logo, derecha }: { titulo: string; 
 
 export function Tabs() {
   const ruta = useRuta();
-  const enStock = ruta.startsWith("/stock");
+  const enEstad = ruta.startsWith("/estadisticas");
   const tab = (activo: boolean, a: string, Icono: typeof Users, texto: string) => (
     <button
       onClick={() => ir(a)}
@@ -54,8 +54,8 @@ export function Tabs() {
   return (
     <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-linea bg-white/95 pb-[max(env(safe-area-inset-bottom),10px)] backdrop-blur" aria-label="Secciones">
       <div className={cn("mx-auto flex", ANCHO)}>
-        {tab(!enStock, "/", Users, "Clientas")}
-        {tab(enStock, "/stock", Package, "Stock")}
+        {tab(!enEstad, "/", Users, "Clientas")}
+        {tab(enEstad, "/estadisticas", BarChart3, "Estadísticas")}
       </div>
     </nav>
   );

@@ -7,7 +7,7 @@ import { Acceso } from "@/pantallas/Acceso";
 import { Clientas } from "@/pantallas/Clientas";
 import { FichaClienta, FormClienta } from "@/pantallas/Clienta";
 import { NuevaVisita } from "@/pantallas/NuevaVisita";
-import { FormProducto, Stock } from "@/pantallas/Stock";
+import { Estadisticas } from "@/pantallas/Estadisticas";
 import { PorDia } from "@/pantallas/PorDia";
 
 type Estado = { configurada: boolean; logueada: boolean } | null;
@@ -40,17 +40,14 @@ export default function App() {
   if (!estado) return null;
   if (!estado.logueada) return <Acceso configurada={estado.configurada} alEntrar={() => setEstado({ configurada: true, logueada: true })} />;
 
-  const [camino, consulta = ""] = ruta.split("?");
-  const q = new URLSearchParams(consulta);
+  const [camino] = ruta.split("?");
   const p = camino.split("/").filter(Boolean);
   let pantalla;
   if (p[0] === "clienta" && p[1] === "nueva") pantalla = <FormClienta />;
   else if (p[0] === "clienta" && p[1] && p[2] === "editar") pantalla = <FormClienta id={Number(p[1])} />;
-  else if (p[0] === "clienta" && p[1] && p[2] === "visita") pantalla = <NuevaVisita clientaId={Number(p[1])} repetir={q.get("repetir") ? Number(q.get("repetir")) : undefined} />;
+  else if (p[0] === "clienta" && p[1] && p[2] === "visita") pantalla = <NuevaVisita key={p[3] || "nueva"} clientaId={Number(p[1])} visitaId={p[3] ? Number(p[3]) : undefined} />;
   else if (p[0] === "clienta" && p[1]) pantalla = <FichaClienta key={p[1]} id={Number(p[1])} />;
-  else if (p[0] === "stock" && p[1] === "nuevo") pantalla = <FormProducto />;
-  else if (p[0] === "stock" && p[1]) pantalla = <FormProducto id={Number(p[1])} />;
-  else if (p[0] === "stock") pantalla = <Stock />;
+  else if (p[0] === "estadisticas") pantalla = <Estadisticas />;
   else if (p[0] === "dia") pantalla = <PorDia />;
   else pantalla = <Clientas alSalir={() => setEstado({ configurada: true, logueada: false })} />;
 

@@ -301,6 +301,21 @@ async function manejar({ request, env, params }: Ctx): Promise<Response> {
   }
 
   m = ruta.match(/^visitas\/(\d+)$/);
+  // Editar una visita (fecha, servicio, cobro, pago y notas)
+  if (m && metodo === "PUT") {
+    const id = Number(m[1]);
+    const b = await cuerpo();
+    const fecha = texto(b.fecha, 10);
+    if (!esFecha(fecha)) return error("La fecha no es válida.");
+    const existe = await db.prepare("SELECT id FROM visitas WHERE id = ?").bind(id).first();
+    if (!existe) return error("No existe esa visita.", 404);
+    const monto = numero(b.cobro);
+    const cobro = isFinite(monto) && monto >= 0 && monto < 1e9 ? Math.round(monto) : null;
+    const pago = PAGOS.includes(texto(b.pago, 20)) ? texto(b.pago, 20) : "";
+    await db.prepare("UPDATE visitas SET fecha = ?, servicio = ?, notas = ?, cobro = ?, pago = ? WHERE id = ?")
+      .bind(fecha, texto(b.servicio, 60), texto(b.notas, 2000), cobro, pago, id).run();
+    return json({ ok: true });
+  }
   if (m && metodo === "DELETE") {
     const id = Number(m[1]);
     const { results: items } = await db.prepare("SELECT producto_id, cantidad FROM visita_items WHERE visita_id = ?").bind(id).all<{ producto_id: number | null; cantidad: number }>();
@@ -340,7 +355,16 @@ async function manejar({ request, env, params }: Ctx): Promise<Response> {
     return json(results);
   }
 
-  // Stock
+  // Estadísticas: visitas con cobro entre dos fechas (el resto se calcula en la app)
+  if (ruta === "estadisticas" && metodo === "GET") {
+    const u = new URL(request.url).searchParams;
+    const desde = u.get("desde") || "", hasta = u.get("hasta") || "";
+    if (!esFecha(desde) || !esFecha(hasta)) return error("Fechas no válidas.");
+    const { results } = await db.prepare("SELECT fecha, servicio, cobro, pago, clienta_id FROM visitas WHERE fecha BETWEEN ? AND ? ORDER BY fecha").bind(desde, hasta).all();
+    return json(results);
+  }
+
+  // Stock (ya no se usa en la app; queda por los datos viejos)
   if (ruta === "productos" && metodo === "GET") {
     const { results } = await db.prepare("SELECT * FROM productos WHERE activo = 1 ORDER BY tipo, marca COLLATE NOCASE, nombre COLLATE NOCASE").all();
     return json(results);

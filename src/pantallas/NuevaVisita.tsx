@@ -5,7 +5,7 @@ import { hoyIso, limpiarServicio } from "@/lib/util";
 import { cn, ir } from "@/lib/navegacion";
 import { Boton, Campo, Cargando, MensajeError, Pantalla, Volver, avisar, claseInput, orden } from "@/ui";
 
-const SERVICIOS = ["Raíz", "Mechas", "Balayage", "Baño de color", "Corte"];
+const SERVICIOS = ["Raíz", "Mechas", "Contorno mecha", "Balayage", "Contorno balayage", "Baño de color", "Corte"];
 
 const formatoPlata = (n: number | null) => (n == null ? "" : n.toLocaleString("es-AR"));
 

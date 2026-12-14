@@ -9,6 +9,7 @@ import { FichaClienta, FormClienta } from "@/pantallas/Clienta";
 import { NuevaVisita } from "@/pantallas/NuevaVisita";
 import { Estadisticas } from "@/pantallas/Estadisticas";
 import { PorDia } from "@/pantallas/PorDia";
+import { Gastos } from "@/pantallas/Gastos";
 
 type Estado = { configurada: boolean; logueada: boolean } | null;
 
@@ -49,6 +50,7 @@ export default function App() {
   else if (p[0] === "clienta" && p[1]) pantalla = <FichaClienta key={p[1]} id={Number(p[1])} />;
   else if (p[0] === "estadisticas") pantalla = <Estadisticas />;
   else if (p[0] === "dia") pantalla = <PorDia />;
+  else if (p[0] === "gastos") pantalla = <Gastos />;
   else pantalla = <Clientas alSalir={() => setEstado({ configurada: true, logueada: false })} />;
 
   return (

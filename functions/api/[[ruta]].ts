@@ -125,11 +125,31 @@ async function asegurarEsquema(db: D1Database) {
   const ops: D1PreparedStatement[] = [];
   if (!hay.has("cobro")) ops.push(db.prepare("ALTER TABLE visitas ADD COLUMN cobro REAL"));
   if (!hay.has("pago")) ops.push(db.prepare("ALTER TABLE visitas ADD COLUMN pago TEXT NOT NULL DEFAULT ''"));
-  if (ops.length) await db.batch(ops);
+  // Gastos del local (luz, productos, alquiler...)
+  ops.push(db.prepare(`CREATE TABLE IF NOT EXISTS gastos (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    fecha TEXT NOT NULL,
+    categoria TEXT NOT NULL DEFAULT 'Otro',
+    detalle TEXT NOT NULL DEFAULT '',
+    monto REAL NOT NULL CHECK (monto >= 0),
+    creado TEXT NOT NULL DEFAULT (datetime('now'))
+  )`));
+  ops.push(db.prepare("CREATE INDEX IF NOT EXISTS gastos_fecha ON gastos (fecha)"));
+  await db.batch(ops);
   esquemaListo = true;
 }
 
 const PAGOS = ["efectivo", "transferencia"];
+const CATEGORIAS = ["Productos", "Luz", "Alquiler", "Agua y gas", "Internet y celu", "Herramientas", "Otro"];
+
+function leerGasto(b: Record<string, unknown>) {
+  const fecha = texto(b.fecha, 10);
+  const monto = numero(b.monto);
+  const cat = texto(b.categoria, 40);
+  if (!esFecha(fecha)) return { error: "La fecha no es válida." };
+  if (!(monto > 0 && monto < 1e10)) return { error: "Poné cuánto gastaste." };
+  return { fecha, monto: Math.round(monto), categoria: CATEGORIAS.includes(cat) ? cat : "Otro", detalle: texto(b.detalle, 200) };
+}
 
 // ---------- rutas ----------
 
@@ -357,6 +377,43 @@ async function manejar({ request, env, params }: Ctx): Promise<Response> {
     return json(results);
   }
 
+  // Clientas nuevas: las que tuvieron su primera visita entre dos fechas
+  if (ruta === "nuevas" && metodo === "GET") {
+    const u = new URL(request.url).searchParams;
+    const desde = u.get("desde") || "", hasta = u.get("hasta") || "";
+    if (!esFecha(desde) || !esFecha(hasta)) return error("Fechas no válidas.");
+    const { results } = await db.prepare("SELECT clienta_id, MIN(fecha) AS primera FROM visitas GROUP BY clienta_id HAVING primera BETWEEN ? AND ?").bind(desde, hasta).all();
+    return json(results);
+  }
+
+  // Gastos
+  if (ruta === "gastos" && metodo === "GET") {
+    const u = new URL(request.url).searchParams;
+    const desde = u.get("desde") || "", hasta = u.get("hasta") || "";
+    if (!esFecha(desde) || !esFecha(hasta)) return error("Fechas no válidas.");
+    const { results } = await db.prepare("SELECT id, fecha, categoria, detalle, monto FROM gastos WHERE fecha BETWEEN ? AND ? ORDER BY fecha DESC, id DESC").bind(desde, hasta).all();
+    return json(results);
+  }
+  if (ruta === "gastos" && metodo === "POST") {
+    const g = leerGasto(await cuerpo());
+    if ("error" in g) return error(g.error!);
+    const r = await db.prepare("INSERT INTO gastos (fecha, categoria, detalle, monto) VALUES (?, ?, ?, ?) RETURNING id")
+      .bind(g.fecha, g.categoria, g.detalle, g.monto).first<{ id: number }>();
+    return json({ id: r!.id }, 201);
+  }
+  m = ruta.match(/^gastos\/(\d+)$/);
+  if (m && metodo === "PUT") {
+    const g = leerGasto(await cuerpo());
+    if ("error" in g) return error(g.error!);
+    await db.prepare("UPDATE gastos SET fecha = ?, categoria = ?, detalle = ?, monto = ? WHERE id = ?")
+      .bind(g.fecha, g.categoria, g.detalle, g.monto, Number(m[1])).run();
+    return json({ ok: true });
+  }
+  if (m && metodo === "DELETE") {
+    await db.prepare("DELETE FROM gastos WHERE id = ?").bind(Number(m[1])).run();
+    return json({ ok: true });
+  }
+
   // Stock (ya no se usa en la app; queda por los datos viejos)
   if (ruta === "productos" && metodo === "GET") {
     const { results } = await db.prepare("SELECT * FROM productos WHERE activo = 1 ORDER BY tipo, marca COLLATE NOCASE, nombre COLLATE NOCASE").all();
@@ -423,12 +480,13 @@ async function manejar({ request, env, params }: Ctx): Promise<Response> {
 
   // Copia de seguridad
   if (ruta === "copia" && metodo === "GET") {
-    const [c, v, i, p] = await db.batch([
+    const [c, v, i, p, g] = await db.batch([
       db.prepare("SELECT * FROM clientas"), db.prepare("SELECT * FROM visitas"),
       db.prepare("SELECT * FROM visita_items"), db.prepare("SELECT * FROM productos"),
+      db.prepare("SELECT * FROM gastos"),
     ]);
     const hoy = new Date().toISOString().slice(0, 10);
-    return json({ fecha: hoy, clientas: c.results, visitas: v.results, items: i.results, productos: p.results }, 200, {
+    return json({ fecha: hoy, clientas: c.results, visitas: v.results, items: i.results, productos: p.results, gastos: g.results }, 200, {
       "content-disposition": `attachment; filename="fichero-majos-${hoy}.json"`,
     });
   }

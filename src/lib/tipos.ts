@@ -6,3 +6,4 @@ export type Pago = "efectivo" | "transferencia" | "";
 export type Visita = { id: number; fecha: string; servicio: string; notas: string; cobro: number | null; pago: Pago };
 export type Clienta = { id: number; nombre: string; telefono: string; notas: string; visitas: Visita[] };
 export type VisitaDia = { id: number; fecha: string; servicio: string; notas: string; cobro: number | null; pago: Pago; clienta_id: number; nombre: string };
+export type Gasto = { id: number; fecha: string; categoria: string; detalle: string; monto: number };

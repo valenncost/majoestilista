@@ -1,6 +1,6 @@
 # Fichero MajoS
 
-Fichero online de clientas para MajoS Estilista Colorista: clientas de la A a la Z, visitas (editables) con servicio, cobro y forma de pago, vista por día y estadísticas de plata por mes.
+Fichero online de clientas para MajoS Estilista Colorista: clientas de la A a la Z, visitas (editables) con servicio, cobro y forma de pago, vista por día, gastos del local (luz, productos, alquiler…) y estadísticas de plata por mes (cobrado, gastos y lo que quedó).
 
 - Front: Vite + React + Tailwind.
 - API: Cloudflare Pages Functions (`functions/api`).

@@ -91,3 +91,16 @@ export const limpiarServicio = (s: string | null | undefined) =>
 // Plata: 25000 → "$ 25.000"
 export const plata = (n: number) => `$ ${Math.round(n).toLocaleString("es-AR")}`;
 export const textoPago = (p: string) => (p === "efectivo" ? "Efectivo" : p === "transferencia" ? "Transferencia" : "");
+
+// ---------- meses ("2026-11") ----------
+const MESES_TITULO = MESES.map((m) => m[0].toUpperCase() + m.slice(1));
+export const moverMes = (mes: string, n: number) => {
+  const [a, m] = mes.split("-").map(Number);
+  const f = new Date(a, m - 1 + n, 1);
+  return `${f.getFullYear()}-${String(f.getMonth() + 1).padStart(2, "0")}`;
+};
+export const finDeMes = (mes: string) => {
+  const [a, m] = mes.split("-").map(Number);
+  return aIso(new Date(a, m, 0));
+};
+export const nombreMes = (mes: string) => `${MESES_TITULO[Number(mes.slice(5)) - 1]} ${mes.slice(0, 4)}`;
